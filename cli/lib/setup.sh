@@ -56,6 +56,24 @@ pantheon_register_bashrc_entry() {
     chown "$user_name:$user_name" "$bashrc"
   fi
 }
+# Like pantheon_register_bashrc_entry, but at the top of ~/.bashrc: above the
+# early return Ubuntu's default file makes for non-interactive shells, so the
+# line also reaches `ssh host '<cmd>'` and `bash -lc`. Rewritten in place, so
+# the file keeps its owner and mode.
+pantheon_register_bashrc_preamble() {
+  local label="$1"
+  local command="$2"
+  local user_name="${3:-$PANTHEON_ALLOWED_USER}"
+  local bashrc="/home/$user_name/.bashrc"
+  local current=''
+
+  if ! grep -qF "$command" "$bashrc" 2>/dev/null; then
+    pantheon_log_info "Adding $label to the top of $bashrc..."
+    [[ -f "$bashrc" ]] && current="$(cat "$bashrc")"
+    printf '# %s\n%s\n\n%s\n' "$label" "$command" "$current" >"$bashrc"
+    chown "$user_name:$user_name" "$bashrc"
+  fi
+}
 pantheon_prepare_setup_step() {
   local message="$1"
   pantheon_resolve_setup_context

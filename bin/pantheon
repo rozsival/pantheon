@@ -732,6 +732,24 @@ pantheon_register_bashrc_entry() {
     chown "$user_name:$user_name" "$bashrc"
   fi
 }
+# Like pantheon_register_bashrc_entry, but at the top of ~/.bashrc: above the
+# early return Ubuntu's default file makes for non-interactive shells, so the
+# line also reaches `ssh host '<cmd>'` and `bash -lc`. Rewritten in place, so
+# the file keeps its owner and mode.
+pantheon_register_bashrc_preamble() {
+  local label="$1"
+  local command="$2"
+  local user_name="${3:-$PANTHEON_ALLOWED_USER}"
+  local bashrc="/home/$user_name/.bashrc"
+  local current=''
+
+  if ! grep -qF "$command" "$bashrc" 2>/dev/null; then
+    pantheon_log_info "Adding $label to the top of $bashrc..."
+    [[ -f "$bashrc" ]] && current="$(cat "$bashrc")"
+    printf '# %s\n%s\n\n%s\n' "$label" "$command" "$current" >"$bashrc"
+    chown "$user_name:$user_name" "$bashrc"
+  fi
+}
 pantheon_prepare_setup_step() {
   local message="$1"
   pantheon_resolve_setup_context
@@ -1599,6 +1617,15 @@ pantheon_setup_brew_command() {
   	')
 
     if [[ -n "$brew_prefix" ]]; then
+      # Two entries. The preamble puts brew's bin last on the PATH of every
+      # shell, non-interactive ones included (`ssh host '<cmd>'`, `bash -lc`),
+      # which Ubuntu's ~/.bashrc returns from before reaching the entry below -
+      # without it, a Docker credential helper installed with brew is missing
+      # from every pull run over SSH. Last, so brew's copies of system tools
+      # never shadow /usr/bin in scripts. The entry then puts brew first, and
+      # sets the rest of its environment, for interactive shells.
+      pantheon_register_bashrc_preamble 'Homebrew on the PATH of non-interactive shells too (ssh <cmd>, bash -lc)' \
+        "case \":\$PATH:\" in *:${brew_prefix}/bin:*) ;; *) PATH=\"\$PATH:${brew_prefix}/bin\" ;; esac"
       pantheon_register_bashrc_entry 'Homebrew' "eval \"\$(${brew_prefix}/bin/brew shellenv)\""
       pantheon_log_success "Homebrew installed and configured for ${PANTHEON_ALLOWED_USER}."
 
