@@ -174,7 +174,7 @@ AUGEOF
   # 22 is unreachable. The retries cover ssh.service, which binds shortly after
   # systemctl returns; ssh.socket is already listening once restart completes.
   for _ in 1 2 3 4 5; do
-    if ss -Htln "sport = :${PANTHEON_SSH_PORT}" 2>/dev/null | grep -q .; then
+    if grep -q . < <(ss -Htln "sport = :${PANTHEON_SSH_PORT}" 2>/dev/null); then
       pantheon_ssh_keep_dropins "$stage"
       rm -rf "$stage"
       pantheon_log_success "SSH hardened on port ${PANTHEON_SSH_PORT}. AllowUsers: ${PANTHEON_ALLOWED_USER}"
