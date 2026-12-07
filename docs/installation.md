@@ -77,10 +77,10 @@ out of the logs.
 
 ### Extras
 
-| Step    | What it does                                                                                                                             |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `brew`  | Homebrew for the allowed user, and [`bottom`](https://github.com/ClementTsang/bottom) (a system monitor)                                 |
-| `shell` | The [Starship](https://starship.rs/) prompt, `xterm-ghostty` terminfo in `/etc/terminfo`, linger for the allowed user's systemd services |
+| Step    | What it does                                                                                                                                                                                                              |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `brew`  | Homebrew for the allowed user, on the `PATH` of every shell including `ssh host '<cmd>'` ([why](#why-does-setup-brew-add-two-lines-to-bashrc)), and [`bottom`](https://github.com/ClementTsang/bottom) (a system monitor) |
+| `shell` | The [Starship](https://starship.rs/) prompt, `xterm-ghostty` terminfo in `/etc/terminfo`, linger for the allowed user's systemd services                                                                                  |
 
 > [!TIP]
 > Every step can be run on its own, e.g. `sudo ./bin/pantheon setup ssh --ssh-port 2200`, and every step is safe to
@@ -169,6 +169,15 @@ The default is the zone the host already has. Pass `--timezone <zone>` (or type 
 
 Run the steps you want one by one instead of `setup all`. The order in [Core steps](#core-steps) is the dependency
 order: `packages` installs `augeas-tools`, which `ssh` needs.
+
+### Why does `setup brew` add two lines to `~/.bashrc`?
+
+Ubuntu's default `~/.bashrc` returns early for non-interactive shells, so the `brew shellenv` line at its end reaches
+only interactive ones. A command run as `ssh host '<cmd>'`, or through `bash -lc`, would then miss everything brew
+installed, a Docker credential helper (`docker-credential-pass`) included, and every image pull over SSH fails. The
+second line, at the top of the file, puts brew's `bin` **last** on the `PATH` for those shells, so brew's copies of
+system tools never shadow `/usr/bin` in scripts; interactive shells still get brew first from `brew shellenv`. Both are
+added once: a re-run finds them and changes nothing.
 
 ### Do I need the extras?
 

@@ -17,6 +17,15 @@ pantheon_setup_brew() {
 	')
 
   if [[ -n "$brew_prefix" ]]; then
+    # Two entries. The preamble puts brew's bin last on the PATH of every
+    # shell, non-interactive ones included (`ssh host '<cmd>'`, `bash -lc`),
+    # which Ubuntu's ~/.bashrc returns from before reaching the entry below -
+    # without it, a Docker credential helper installed with brew is missing
+    # from every pull run over SSH. Last, so brew's copies of system tools
+    # never shadow /usr/bin in scripts. The entry then puts brew first, and
+    # sets the rest of its environment, for interactive shells.
+    pantheon_register_bashrc_preamble 'Homebrew on the PATH of non-interactive shells too (ssh <cmd>, bash -lc)' \
+      "case \":\$PATH:\" in *:${brew_prefix}/bin:*) ;; *) PATH=\"\$PATH:${brew_prefix}/bin\" ;; esac"
     pantheon_register_bashrc_entry 'Homebrew' "eval \"\$(${brew_prefix}/bin/brew shellenv)\""
     pantheon_log_success "Homebrew installed and configured for ${PANTHEON_ALLOWED_USER}."
 
