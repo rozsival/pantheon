@@ -50,7 +50,7 @@ Run with `sudo`. `setup` alone runs `setup all`. Every step asks for confirmatio
 | `ssh`       | Harden SSH                                                             | `-u` `--allowed-user`, `-p` `--ssh-port` (`pantheon_ssh_port`)                                                                                |
 | `ufw`       | Deny incoming, allow the SSH port; keep existing rules                 | `-p` `--ssh-port`, `--reset` (delete every rule first)                                                                                        |
 | `fail2ban`  | Install and configure fail2ban                                         | `-p` `--ssh-port`                                                                                                                             |
-| `brew`      | Extra: Homebrew and `bottom` for the user                              | `-u` `--allowed-user`                                                                                                                         |
+| `brew`      | Extra: Homebrew with bash completion and `bottom` for the user         | `-u` `--allowed-user`                                                                                                                         |
 | `shell`     | Extra: Starship, Ghostty terminfo, linger for the user                 | `-u` `--allowed-user`                                                                                                                         |
 
 Defaults: SSH port `2222`, the host's current timezone, LVM device `/dev/ubuntu-vg/ubuntu-lv`, the user running `sudo`

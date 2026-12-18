@@ -77,10 +77,10 @@ out of the logs.
 
 ### Extras
 
-| Step    | What it does                                                                                                                                                                                                              |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `brew`  | Homebrew for the allowed user, on the `PATH` of every shell including `ssh host '<cmd>'` ([why](#why-does-setup-brew-add-two-lines-to-bashrc)), and [`bottom`](https://github.com/ClementTsang/bottom) (a system monitor) |
-| `shell` | The [Starship](https://starship.rs/) prompt, `xterm-ghostty` terminfo in `/etc/terminfo`, linger for the allowed user's systemd services                                                                                  |
+| Step    | What it does                                                                                                                                                                                                                                                                           |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `brew`  | Homebrew for the allowed user, on the `PATH` of every shell including `ssh host '<cmd>'` ([why](#why-does-setup-brew-add-two-lines-to-bashrc)), with tab completion for `brew` and the formulae it installs, and [`bottom`](https://github.com/ClementTsang/bottom) (a system monitor) |
+| `shell` | The [Starship](https://starship.rs/) prompt, `xterm-ghostty` terminfo in `/etc/terminfo`, linger for the allowed user's systemd services                                                                                                                                               |
 
 > [!TIP]
 > Every step can be run on its own, e.g. `sudo ./bin/pantheon setup ssh --ssh-port 2200`, and every step is safe to
