@@ -27,6 +27,13 @@ pantheon_setup_brew() {
     pantheon_register_bashrc_preamble 'Homebrew on the PATH of non-interactive shells too (ssh <cmd>, bash -lc)' \
       "case \":\$PATH:\" in *:${brew_prefix}/bin:*) ;; *) PATH=\"\$PATH:${brew_prefix}/bin\" ;; esac"
     pantheon_register_bashrc_entry 'Homebrew' "eval \"\$(${brew_prefix}/bin/brew shellenv)\""
+    # 'brew shellenv' sets up completion for zsh only. In bash, brew's own
+    # completion and every formula's (bottom's 'btm' included) sit in
+    # etc/bash_completion.d, where Ubuntu's bash-completion never looks, so
+    # source them as Homebrew's docs say. Appended, so it runs after Ubuntu's
+    # ~/.bashrc has loaded bash-completion, whose helpers they use.
+    pantheon_register_bashrc_entry 'Homebrew completions' \
+      "for c in \"${brew_prefix}/etc/bash_completion.d/\"*; do [ -r \"\$c\" ] && . \"\$c\"; done; unset c"
     pantheon_log_success "Homebrew installed and configured for ${PANTHEON_ALLOWED_USER}."
 
     # No 'eval "$(brew shellenv)"' here: brew derives HOMEBREW_PREFIX from its
