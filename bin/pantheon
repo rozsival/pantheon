@@ -581,6 +581,26 @@ pantheon_install_completion_file() {
   printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions/pantheon"
 }
 
+# `sudo pantheon` looks the command up on sudo's secure_path, which has no
+# ~/.local/bin. /usr/local/sbin is on it (and on root's PATH), so every setup
+# step - the CLI's root entry point - links it there. Only from an install
+# (.release), so a run from a git checkout never repoints it, and only ever
+# a symlink: a real file there is someone else's command.
+pantheon_install_sudo_link() {
+  local link=/usr/local/sbin/pantheon
+
+  [[ -f "$PANTHEON_REPO_ROOT/.release" ]] || return 0
+  if [[ -e "$link" && ! -L "$link" ]]; then
+    pantheon_log_warn "$link exists and is not a symlink, so 'sudo pantheon' runs it, not $PANTHEON_CLI_BIN."
+    return 0
+  fi
+  if [[ "$(readlink "$link" 2>/dev/null || true)" != "$PANTHEON_CLI_BIN" ]]; then
+    mkdir -p "${link%/*}"
+    ln -sfn "$PANTHEON_CLI_BIN" "$link"
+    pantheon_log_info "Linked $link -> $PANTHEON_CLI_BIN, so 'sudo pantheon' finds it."
+  fi
+}
+
 # The completion file's exact content. The bashly script only forwards each
 # <TAB> to `pantheon __complete`, so it holds no command list and a re-run
 # is needed only when bashly's own completion function changes.
@@ -756,6 +776,7 @@ pantheon_prepare_setup_step() {
   pantheon_require_root
   pantheon_confirm "$message"
   pantheon_ensure_actions_file
+  pantheon_install_sudo_link
 
   # Every setup step runs apt-get unattended. Without this, dpkg conffile
   # prompts and needrestart's DPkg::Post-Invoke hook (a ubuntu-server

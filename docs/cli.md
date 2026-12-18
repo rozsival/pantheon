@@ -90,8 +90,10 @@ It finishes with checks and exits non-zero if one fails:
 | bash-completion | That shell loads bash-completion (Ubuntu's default `~/.bashrc` does)                        |
 
 > [!NOTE]
-> `sudo pantheon …` does not find the command: `sudo` uses its own `secure_path`, without `~/.local/bin`. Run setup
-> steps as `sudo ~/pantheon/bin/pantheon setup <step>`, or `sudo "$(command -v pantheon)" setup <step>`.
+> `sudo` looks commands up on its own `secure_path`, which has no `~/.local/bin`. So every `setup` step run from an
+> install (one with a `.release`, not a git checkout) also links `/usr/local/sbin/pantheon` onto it, and from then on
+> `sudo pantheon setup <step>` works. It only ever replaces a symlink there. Before the first setup, run
+> `sudo ~/pantheon/bin/pantheon setup <step>`.
 
 ### `completions`
 
