@@ -80,6 +80,7 @@ pantheon_prepare_setup_step() {
   pantheon_require_root
   pantheon_confirm "$message"
   pantheon_ensure_actions_file
+  pantheon_install_sudo_link
 
   # Every setup step runs apt-get unattended. Without this, dpkg conffile
   # prompts and needrestart's DPkg::Post-Invoke hook (a ubuntu-server
